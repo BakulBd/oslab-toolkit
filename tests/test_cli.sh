@@ -57,6 +57,8 @@ check_contains "Belady FIFO 3 frames: 9 faults" "FIFO (First In, First Out)     
 check_contains "Belady FIFO 4 frames: 10 faults" "FIFO (First In, First Out)        2       10" "$OUTPUT"
 OUTPUT=$("$BIN_DIR/paging" < "$INPUTS/paging_repeated.txt")
 check_contains "comma-separated input accepted" "Total references: 7" "$OUTPUT"
+check_contains "repeated pages FIFO: 3 hits, 4 faults" "FIFO (First In, First Out)        3        4" "$OUTPUT"
+check_contains "repeated pages LRU: 4 hits, 3 faults" "LRU (Least Recently Used)         4        3" "$OUTPUT"
 
 echo "== Paging: invalid and empty input =="
 run_with_input paging ""

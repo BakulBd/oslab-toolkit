@@ -1,0 +1,50 @@
+
+------ CPU Scheduling Simulator ------
+(Simulation only: this does not change the real Linux scheduler.)
+1. FCFS (First Come, First Served)
+2. SJF (Shortest Job First, non-preemptive)
+3. Run both on the same processes and compare
+0. Back to main menu
+Choose an option: Number of processes (1-20): Process 1 (ID ARRIVAL BURST): Process 2 (ID ARRIVAL BURST): Process 3 (ID ARRIVAL BURST): 
+===== FCFS =====
+Gantt chart:
++--------+--------+--------+
+| P1     | P2     | P3     |
++--------+--------+--------+
+0        24       27       30       
+
+Process   Arrival  Burst  Completion  Turnaround  Waiting
+P1              0     24          24          24        0
+P2              0      3          27          27       24
+P3              0      3          30          30       27
+
+Average turnaround time: 27.00
+Average waiting time:    17.00
+
+===== SJF (non-preemptive) =====
+Gantt chart:
++--------+--------+--------+
+| P2     | P3     | P1     |
++--------+--------+--------+
+0        3        6        30       
+
+Process   Arrival  Burst  Completion  Turnaround  Waiting
+P1              0     24          30          30        6
+P2              0      3           3           3        0
+P3              0      3           6           6        3
+
+Average turnaround time: 13.00
+Average waiting time:    3.00
+
+===== Comparison =====
+Algorithm                Avg turnaround   Avg waiting
+FCFS                              27.00         17.00
+SJF (non-preemptive)              13.00          3.00
+
+------ CPU Scheduling Simulator ------
+(Simulation only: this does not change the real Linux scheduler.)
+1. FCFS (First Come, First Served)
+2. SJF (Shortest Job First, non-preemptive)
+3. Run both on the same processes and compare
+0. Back to main menu
+Choose an option: 

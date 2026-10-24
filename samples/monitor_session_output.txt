@@ -1,0 +1,68 @@
+
+------ Linux System Monitor (real data from this computer) ------
+1. Show CPU usage
+2. Show memory (RAM) usage
+3. Show disk usage
+4. List running processes
+5. Save measurements to CSV  (samples/sample_system_log.csv)
+6. Set alert thresholds      (now: CPU 80%, memory 80%)
+7. Watch CPU and memory with alerts
+0. Back to main menu
+Choose an option: Measuring CPU usage over 1 second (two readings of /proc/stat)...
+CPU usage: 4.8%
+
+------ Linux System Monitor (real data from this computer) ------
+1. Show CPU usage
+2. Show memory (RAM) usage
+3. Show disk usage
+4. List running processes
+5. Save measurements to CSV  (samples/sample_system_log.csv)
+6. Set alert thresholds      (now: CPU 80%, memory 80%)
+7. Watch CPU and memory with alerts
+0. Back to main menu
+Choose an option: Total RAM     : 15292 MiB
+Used RAM      : 12032 MiB (78.7%)
+Available RAM : 3259 MiB
+(Used = MemTotal - MemAvailable, read from /proc/meminfo)
+
+------ Linux System Monitor (real data from this computer) ------
+1. Show CPU usage
+2. Show memory (RAM) usage
+3. Show disk usage
+4. List running processes
+5. Save measurements to CSV  (samples/sample_system_log.csv)
+6. Set alert thresholds      (now: CPU 80%, memory 80%)
+7. Watch CPU and memory with alerts
+0. Back to main menu
+Choose an option: Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv  466G   42G  401G  10% /
+/dev/nvme0n1p2                     2.0G   82M  1.8G   5% /boot
+/dev/nvme0n1p1                     1.1G  6.4M  1.1G   1% /boot/efi
+
+------ Linux System Monitor (real data from this computer) ------
+1. Show CPU usage
+2. Show memory (RAM) usage
+3. Show disk usage
+4. List running processes
+5. Save measurements to CSV  (samples/sample_system_log.csv)
+6. Set alert thresholds      (now: CPU 80%, memory 80%)
+7. Watch CPU and memory with alerts
+0. Back to main menu
+Choose an option: Seconds between measurements (1-3600): Number of measurements (1-1000): Saving 5 measurements to samples/sample_system_log.csv ...
+[1/5] 2026-10-24 23:56:10  CPU: 12.1%  MEM: 78.5%  Status: OK
+[2/5] 2026-10-24 23:56:11  CPU: 5.7%  MEM: 78.4%  Status: OK
+[3/5] 2026-10-24 23:56:12  CPU: 4.2%  MEM: 78.3%  Status: OK
+[4/5] 2026-10-24 23:56:13  CPU: 3.7%  MEM: 78.3%  Status: OK
+[5/5] 2026-10-24 23:56:14  CPU: 4.0%  MEM: 78.2%  Status: OK
+Done. Open the file with: cat samples/sample_system_log.csv
+
+------ Linux System Monitor (real data from this computer) ------
+1. Show CPU usage
+2. Show memory (RAM) usage
+3. Show disk usage
+4. List running processes
+5. Save measurements to CSV  (samples/sample_system_log.csv)
+6. Set alert thresholds      (now: CPU 80%, memory 80%)
+7. Watch CPU and memory with alerts
+0. Back to main menu
+Choose an option: 

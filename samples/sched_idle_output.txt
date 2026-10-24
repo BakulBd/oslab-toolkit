@@ -1,0 +1,52 @@
+
+------ CPU Scheduling Simulator ------
+(Simulation only: this does not change the real Linux scheduler.)
+1. FCFS (First Come, First Served)
+2. SJF (Shortest Job First, non-preemptive)
+3. Run both on the same processes and compare
+0. Back to main menu
+Choose an option: Number of processes (1-20): Process 1 (ID ARRIVAL BURST): Process 2 (ID ARRIVAL BURST): Process 3 (ID ARRIVAL BURST): Process 4 (ID ARRIVAL BURST): 
+===== FCFS =====
+Gantt chart:
++--------+--------+--------+--------+--------+--------+
+| IDLE   | P1     | IDLE   | P2     | P3     | P4     |
++--------+--------+--------+--------+--------+--------+
+0        2        5        10       12       16       17       
+
+Process   Arrival  Burst  Completion  Turnaround  Waiting
+P1              2      3           5           3        0
+P2             10      2          12           2        0
+P3             11      4          16           5        1
+P4             11      1          17           6        5
+
+Average turnaround time: 4.00
+Average waiting time:    1.50
+
+===== SJF (non-preemptive) =====
+Gantt chart:
++--------+--------+--------+--------+--------+--------+
+| IDLE   | P1     | IDLE   | P2     | P4     | P3     |
++--------+--------+--------+--------+--------+--------+
+0        2        5        10       12       13       17       
+
+Process   Arrival  Burst  Completion  Turnaround  Waiting
+P1              2      3           5           3        0
+P2             10      2          12           2        0
+P3             11      4          17           6        2
+P4             11      1          13           2        1
+
+Average turnaround time: 3.25
+Average waiting time:    0.75
+
+===== Comparison =====
+Algorithm                Avg turnaround   Avg waiting
+FCFS                               4.00          1.50
+SJF (non-preemptive)               3.25          0.75
+
+------ CPU Scheduling Simulator ------
+(Simulation only: this does not change the real Linux scheduler.)
+1. FCFS (First Come, First Served)
+2. SJF (Shortest Job First, non-preemptive)
+3. Run both on the same processes and compare
+0. Back to main menu
+Choose an option: 

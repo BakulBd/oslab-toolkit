@@ -1,0 +1,78 @@
+
+------ Page Replacement Simulator ------
+(Simulation only: this does not change real Linux memory management.)
+1. FIFO (First In, First Out)
+2. LRU (Least Recently Used)
+3. Run both on the same input and compare
+0. Back to main menu
+Choose an option: Page reference string (e.g. 7 0 1 2 0 3): Number of frames (1-10): 
+===== FIFO (First In, First Out), 3 frames =====
+Step  Page  | F1  F2  F3  | Result Replaced
+1     7     | 7   -   -   | FAULT 
+2     0     | 7   0   -   | FAULT 
+3     1     | 7   0   1   | FAULT 
+4     2     | 2   0   1   | FAULT  7
+5     0     | 2   0   1   | HIT   
+6     3     | 2   3   1   | FAULT  0
+7     0     | 2   3   0   | FAULT  1
+8     4     | 4   3   0   | FAULT  2
+9     2     | 4   2   0   | FAULT  3
+10    3     | 4   2   3   | FAULT  0
+11    0     | 0   2   3   | FAULT  4
+12    3     | 0   2   3   | HIT   
+13    2     | 0   2   3   | HIT   
+14    1     | 0   1   3   | FAULT  2
+15    2     | 0   1   2   | FAULT  3
+16    0     | 0   1   2   | HIT   
+17    1     | 0   1   2   | HIT   
+18    7     | 7   1   2   | FAULT  0
+19    0     | 7   0   2   | FAULT  1
+20    1     | 7   0   1   | FAULT  2
+
+Total references: 20
+Page hits:        5
+Page faults:      15
+Hit ratio:        25.00%
+Fault ratio:      75.00%
+
+===== LRU (Least Recently Used), 3 frames =====
+Step  Page  | F1  F2  F3  | Result Replaced
+1     7     | 7   -   -   | FAULT 
+2     0     | 7   0   -   | FAULT 
+3     1     | 7   0   1   | FAULT 
+4     2     | 2   0   1   | FAULT  7
+5     0     | 2   0   1   | HIT   
+6     3     | 2   0   3   | FAULT  1
+7     0     | 2   0   3   | HIT   
+8     4     | 4   0   3   | FAULT  2
+9     2     | 4   0   2   | FAULT  3
+10    3     | 4   3   2   | FAULT  0
+11    0     | 0   3   2   | FAULT  4
+12    3     | 0   3   2   | HIT   
+13    2     | 0   3   2   | HIT   
+14    1     | 1   3   2   | FAULT  0
+15    2     | 1   3   2   | HIT   
+16    0     | 1   0   2   | FAULT  3
+17    1     | 1   0   2   | HIT   
+18    7     | 1   0   7   | FAULT  2
+19    0     | 1   0   7   | HIT   
+20    1     | 1   0   7   | HIT   
+
+Total references: 20
+Page hits:        8
+Page faults:      12
+Hit ratio:        40.00%
+Fault ratio:      60.00%
+
+===== Comparison (3 frames) =====
+Algorithm                      Hits   Faults
+FIFO (First In, First Out)        5       15
+LRU (Least Recently Used)         8       12
+
+------ Page Replacement Simulator ------
+(Simulation only: this does not change real Linux memory management.)
+1. FIFO (First In, First Out)
+2. LRU (Least Recently Used)
+3. Run both on the same input and compare
+0. Back to main menu
+Choose an option: 
