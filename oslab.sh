@@ -30,7 +30,7 @@ main() {
         show_main_menu
         read_number "Choose an option: " 0 3 || break
         case "$NUMBER" in
-            1) echo "System Monitor: coming in Stage 2." ;;
+            1) bash "$PROJECT_DIR/scripts/monitor.sh" ;;
             2) echo "CPU Scheduling: coming in Stage 3." ;;
             3) echo "Page Replacement: coming in Stage 4." ;;
             0) break ;;
