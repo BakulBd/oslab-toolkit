@@ -31,7 +31,7 @@ main() {
         read_number "Choose an option: " 0 3 || break
         case "$NUMBER" in
             1) bash "$PROJECT_DIR/scripts/monitor.sh" ;;
-            2) echo "CPU Scheduling: coming in Stage 3." ;;
+            2) run_program scheduler ;;
             3) echo "Page Replacement: coming in Stage 4." ;;
             0) break ;;
         esac
