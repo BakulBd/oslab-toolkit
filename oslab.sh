@@ -32,7 +32,7 @@ main() {
         case "$NUMBER" in
             1) bash "$PROJECT_DIR/scripts/monitor.sh" ;;
             2) run_program scheduler ;;
-            3) echo "Page Replacement: coming in Stage 4." ;;
+            3) run_program paging ;;
             0) break ;;
         esac
     done

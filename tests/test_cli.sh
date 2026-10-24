@@ -47,4 +47,34 @@ run_with_input scheduler "1\n1\n${long_line}\nP1 0 5\n0\n"
 check_contains "very long line rejected" "Input line is too long." "$OUTPUT"
 check_contains "program continues after long line" "Average turnaround time: 5.00" "$OUTPUT"
 
+echo "== Paging: results from sample input files =="
+OUTPUT=$("$BIN_DIR/paging" < "$INPUTS/paging_textbook.txt")
+check_contains "textbook FIFO totals" "FIFO (First In, First Out)        5       15" "$OUTPUT"
+check_contains "textbook LRU totals" "LRU (Least Recently Used)         8       12" "$OUTPUT"
+check_contains "step 4 shows replaced page 7" "4     2     | 2   0   1   | FAULT  7" "$OUTPUT"
+OUTPUT=$("$BIN_DIR/paging" < "$INPUTS/paging_belady.txt")
+check_contains "Belady FIFO 3 frames: 9 faults" "FIFO (First In, First Out)        3        9" "$OUTPUT"
+check_contains "Belady FIFO 4 frames: 10 faults" "FIFO (First In, First Out)        2       10" "$OUTPUT"
+OUTPUT=$("$BIN_DIR/paging" < "$INPUTS/paging_repeated.txt")
+check_contains "comma-separated input accepted" "Total references: 7" "$OUTPUT"
+
+echo "== Paging: invalid and empty input =="
+run_with_input paging ""
+check_equal "empty input exits normally" "0" "$STATUS"
+
+run_with_input paging "1\n\n1 2 x\n1 -2 3\n1 100\n1 2 3\n0\n11\n3\n0\n"
+check_contains "empty reference string rejected" "The reference string is empty." "$OUTPUT"
+check_contains "letter in reference string rejected" "'x' is not a page number from 0 to 99." "$OUTPUT"
+check_contains "negative page rejected" "'-2' is not a page number from 0 to 99." "$OUTPUT"
+check_contains "page above 99 rejected" "'100' is not a page number from 0 to 99." "$OUTPUT"
+check_equal "frame counts 0 and 11 rejected" "2" "$(grep -c 'from 1 to 10' <<< "$OUTPUT")"
+check_contains "valid input accepted after errors" "Page faults:      3" "$OUTPUT"
+
+too_many=$(printf '1 %.0s' {1..51})
+run_with_input paging "1\n${too_many}\n1 2\n1\n0\n"
+check_contains "more than 50 pages rejected" "Too many pages. The maximum is 50." "$OUTPUT"
+
+run_with_input paging "2\n1 2 3\n"
+check_equal "input ending before frame count exits normally" "0" "$STATUS"
+
 finish_tests "Command-line input tests"

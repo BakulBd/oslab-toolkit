@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../src/input.h"
+#include "../src/paging.h"
 #include "../src/scheduling.h"
 
 static int passed = 0;
@@ -167,6 +168,107 @@ static void test_single_late_process(void)
     check_schedule("S5", p, 1, SJF, "IDLE:0-5 P1:5-8", ct, tat, wt, 3.0, 0.0);
 }
 
+/* ---------------- Paging helpers ---------------- */
+
+/* Turns the frames of one step into text like "2 0 -". */
+static void frames_to_text(const Step *step, int frame_count, char *buf, int size)
+{
+    int i, used = 0;
+
+    buf[0] = '\0';
+    for (i = 0; i < frame_count && used < size; i++) {
+        if (step->frames[i] == EMPTY)
+            used += snprintf(buf + used, size - used, "%s-", i > 0 ? " " : "");
+        else
+            used += snprintf(buf + used, size - used, "%s%d", i > 0 ? " " : "", step->frames[i]);
+    }
+}
+
+static void check_paging(const char *name, const int refs[], int n, int frames,
+                         int algorithm, int hits, int faults)
+{
+    PagingResult result;
+    char label[128];
+
+    run_paging(refs, n, frames, algorithm, &result);
+    snprintf(label, sizeof(label), "%s %s %d frames hits", name, paging_name(algorithm), frames);
+    check_int(label, result.hits, hits);
+    snprintf(label, sizeof(label), "%s %s %d frames faults", name, paging_name(algorithm), frames);
+    check_int(label, result.faults, faults);
+    snprintf(label, sizeof(label), "%s %s hits + faults = references", name, paging_name(algorithm));
+    check_int(label, result.hits + result.faults, n);
+}
+
+/* Checks the frame contents, hit/fault and replaced page after step number (1-based). */
+static void check_step(const char *name, const int refs[], int n, int frames, int algorithm,
+                       int number, const char *expected_frames, int hit, int replaced)
+{
+    PagingResult result;
+    const Step *step;
+    char text[64], label[128];
+
+    run_paging(refs, n, frames, algorithm, &result);
+    step = &result.steps[number - 1];
+    frames_to_text(step, frames, text, sizeof(text));
+    snprintf(label, sizeof(label), "%s %s step %d frames", name, paging_name(algorithm), number);
+    check_text(label, text, expected_frames);
+    snprintf(label, sizeof(label), "%s %s step %d hit", name, paging_name(algorithm), number);
+    check_int(label, step->hit, hit);
+    snprintf(label, sizeof(label), "%s %s step %d replaced", name, paging_name(algorithm), number);
+    check_int(label, step->replaced, replaced);
+}
+
+/* ---------------- Paging tests ---------------- */
+
+static void test_textbook_reference_string(void)
+{
+    int refs[] = {7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1};
+    int n = 20;
+
+    check_paging("P1", refs, n, 3, FIFO, 5, 15);
+    check_paging("P1", refs, n, 3, LRU, 8, 12);
+    check_step("P1", refs, n, 3, FIFO, 1, "7 - -", 0, EMPTY);
+    check_step("P1", refs, n, 3, FIFO, 4, "2 0 1", 0, 7);
+    check_step("P1", refs, n, 3, FIFO, 5, "2 0 1", 1, EMPTY);
+    check_step("P1", refs, n, 3, FIFO, 6, "2 3 1", 0, 0);
+    check_step("P1", refs, n, 3, LRU, 6, "2 0 3", 0, 1);
+    check_step("P1", refs, n, 3, LRU, 7, "2 0 3", 1, EMPTY);
+}
+
+static void test_different_frame_counts(void)
+{
+    int refs[] = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+    int n = 12;
+
+    check_paging("P2", refs, n, 3, FIFO, 3, 9);
+    check_paging("P2", refs, n, 4, FIFO, 2, 10);
+    check_paging("P2", refs, n, 3, LRU, 2, 10);
+    check_paging("P2", refs, n, 4, LRU, 4, 8);
+}
+
+static void test_repeated_pages(void)
+{
+    int same[] = {1, 1, 1, 1};
+    int alternate[] = {1, 2, 1, 2};
+    int few[] = {1, 2, 3, 1, 2, 3};
+
+    check_paging("P3 same page", same, 4, 2, FIFO, 3, 1);
+    check_paging("P3 same page", same, 4, 2, LRU, 3, 1);
+    check_paging("P4 one frame", alternate, 4, 1, FIFO, 0, 4);
+    check_paging("P4 one frame", alternate, 4, 1, LRU, 0, 4);
+    check_paging("P5 more frames than pages", few, 6, 5, FIFO, 3, 3);
+    check_paging("P5 more frames than pages", few, 6, 5, LRU, 3, 3);
+    check_step("P5", few, 6, 5, LRU, 6, "1 2 3 - -", 1, EMPTY);
+}
+
+static void test_fifo_and_lru_choose_different_victims(void)
+{
+    int refs[] = {1, 2, 3, 1, 4};
+
+    check_step("P6", refs, 5, 3, FIFO, 5, "4 2 3", 0, 1);
+    check_step("P6", refs, 5, 3, LRU, 5, "1 4 3", 0, 2);
+}
+
 /* ---------------- Input parsing tests ---------------- */
 
 static void test_parse_int(void)
@@ -191,6 +293,10 @@ int main(void)
     test_idle_cpu();
     test_identical_bursts_unsorted_input();
     test_single_late_process();
+    test_textbook_reference_string();
+    test_different_frame_counts();
+    test_repeated_pages();
+    test_fifo_and_lru_choose_different_victims();
     test_parse_int();
     printf("Algorithm unit tests: %d passed, %d failed\n", passed, failed);
     return failed == 0 ? 0 : 1;
