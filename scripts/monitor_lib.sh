@@ -1,6 +1,3 @@
-# Linux System Monitor functions. This file is sourced by monitor.sh and the tests.
-# All data here is REAL data read from the running Linux system.
-
 LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$LIB_DIR")"
 
@@ -25,17 +22,12 @@ is_percent() {
     [[ "$1" =~ ^[1-9][0-9]{0,2}$ ]] && (( $1 <= 100 ))
 }
 
-# ---------- CPU ----------
-
-# Prints the first line of /proc/stat (the total of all CPUs).
 read_cpu_line() {
     [ -r "$PROC_STAT" ] || return 1
     grep -m1 '^cpu ' "$PROC_STAT"
 }
 
-# Computes CPU usage from two /proc/stat "cpu" lines taken at different times.
-# Fields: cpu user nice system idle iowait irq softirq steal ...
-# usage = (change in busy time) / (change in total time) * 100
+# fields: cpu user nice system idle iowait irq softirq steal
 cpu_percent_between() {
     awk -v first="$1" -v second="$2" 'BEGIN {
         split(first, a)
@@ -54,7 +46,6 @@ cpu_percent_between() {
     }'
 }
 
-# Measures CPU usage over a number of seconds (default 1).
 get_cpu_usage() {
     local first second
 
@@ -76,9 +67,6 @@ show_cpu_usage() {
     fi
 }
 
-# ---------- Memory ----------
-
-# Prints the value (in kB) of one key from /proc/meminfo, e.g. MemTotal.
 read_meminfo_kb() {
     local value
 
@@ -88,7 +76,6 @@ read_meminfo_kb() {
     echo "$value"
 }
 
-# Prints: total_kb available_kb used_kb used_percent
 get_memory_stats() {
     local total available used percent
 
@@ -118,8 +105,6 @@ show_memory_usage() {
     echo "(Used = MemTotal - MemAvailable, read from $PROC_MEMINFO)"
 }
 
-# ---------- Disk ----------
-
 show_disk_usage() {
     local output
 
@@ -135,13 +120,10 @@ show_disk_usage() {
     echo "$output"
 }
 
-# Prints the used percentage of the root (/) file system, without the % sign.
 get_root_disk_percent() {
     command -v df > /dev/null || return 1
     df -P / 2> /dev/null | awk 'NR == 2 { sub("%", "", $5); print $5; found = 1 } END { exit !found }'
 }
-
-# ---------- Processes ----------
 
 count_processes() {
     command -v ps > /dev/null || return 1
@@ -160,9 +142,6 @@ show_processes() {
     ps -eo pid,ppid,user,stat,%cpu,%mem,comm --sort=-%cpu | head -n 16
 }
 
-# ---------- Thresholds and alerts ----------
-
-# Reads thresholds from the config file. The file is parsed, never executed.
 load_thresholds() {
     local value
 
@@ -179,13 +158,11 @@ save_thresholds() {
     printf 'CPU_THRESHOLD=%s\nMEM_THRESHOLD=%s\n' "$CPU_THRESHOLD" "$MEM_THRESHOLD" > "$CONFIG_FILE"
 }
 
-# Succeeds when value is a number strictly greater than limit.
 is_above() {
     is_decimal "$1" || return 1
     awk -v value="$1" -v limit="$2" 'BEGIN { exit !(value > limit) }'
 }
 
-# Prints OK, CPU, MEM or CPU+MEM depending on which thresholds are exceeded.
 alert_status() {
     local cpu=$1 mem=$2 status=""
 
@@ -207,10 +184,6 @@ print_alerts() {
     fi
 }
 
-# ---------- Sampling and CSV logging ----------
-
-# Takes one measurement. CPU usage is measured over the interval (in seconds).
-# Results are stored in SAMPLE_* variables. Missing data is stored as NA.
 take_sample() {
     local stats total available used
 
@@ -242,7 +215,6 @@ prepare_log_file() {
     [ -w "$LOG_FILE" ]
 }
 
-# Takes count samples, interval seconds apart. save_mode is "save" or "nosave".
 monitor_loop() {
     local interval=$1 count=$2 save_mode=$3 i
 

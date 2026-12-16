@@ -3,7 +3,8 @@
 (Simulation only: this does not change real Linux memory management.)
 1. FIFO (First In, First Out)
 2. LRU (Least Recently Used)
-3. Run both on the same input and compare
+3. Optimal (replace the page used farthest in the future)
+4. Run all three and compare
 0. Back to main menu
 Choose an option: Page reference string (e.g. 7 0 1 2 0 3): Number of frames (1-10): 
 ===== FIFO (First In, First Out), 3 frames =====
@@ -48,16 +49,39 @@ Page faults:      10
 Hit ratio:        16.67%
 Fault ratio:      83.33%
 
+===== Optimal (farthest next use), 3 frames =====
+Step  Page  | F1  F2  F3  | Result Replaced
+1     1     | 1   -   -   | FAULT 
+2     2     | 1   2   -   | FAULT 
+3     3     | 1   2   3   | FAULT 
+4     4     | 1   2   4   | FAULT  3
+5     1     | 1   2   4   | HIT   
+6     2     | 1   2   4   | HIT   
+7     5     | 1   2   5   | FAULT  4
+8     1     | 1   2   5   | HIT   
+9     2     | 1   2   5   | HIT   
+10    3     | 3   2   5   | FAULT  1
+11    4     | 4   2   5   | FAULT  3
+12    5     | 4   2   5   | HIT   
+
+Total references: 12
+Page hits:        5
+Page faults:      7
+Hit ratio:        41.67%
+Fault ratio:      58.33%
+
 ===== Comparison (3 frames) =====
 Algorithm                      Hits   Faults
 FIFO (First In, First Out)        3        9
 LRU (Least Recently Used)         2       10
+Optimal (farthest next use)       5        7
 
 ------ Page Replacement Simulator ------
 (Simulation only: this does not change real Linux memory management.)
 1. FIFO (First In, First Out)
 2. LRU (Least Recently Used)
-3. Run both on the same input and compare
+3. Optimal (replace the page used farthest in the future)
+4. Run all three and compare
 0. Back to main menu
 Choose an option: Page reference string (e.g. 7 0 1 2 0 3): Number of frames (1-10): 
 ===== FIFO (First In, First Out), 4 frames =====
@@ -102,15 +126,38 @@ Page faults:      8
 Hit ratio:        33.33%
 Fault ratio:      66.67%
 
+===== Optimal (farthest next use), 4 frames =====
+Step  Page  | F1  F2  F3  F4  | Result Replaced
+1     1     | 1   -   -   -   | FAULT 
+2     2     | 1   2   -   -   | FAULT 
+3     3     | 1   2   3   -   | FAULT 
+4     4     | 1   2   3   4   | FAULT 
+5     1     | 1   2   3   4   | HIT   
+6     2     | 1   2   3   4   | HIT   
+7     5     | 1   2   3   5   | FAULT  4
+8     1     | 1   2   3   5   | HIT   
+9     2     | 1   2   3   5   | HIT   
+10    3     | 1   2   3   5   | HIT   
+11    4     | 4   2   3   5   | FAULT  1
+12    5     | 4   2   3   5   | HIT   
+
+Total references: 12
+Page hits:        6
+Page faults:      6
+Hit ratio:        50.00%
+Fault ratio:      50.00%
+
 ===== Comparison (4 frames) =====
 Algorithm                      Hits   Faults
 FIFO (First In, First Out)        2       10
 LRU (Least Recently Used)         4        8
+Optimal (farthest next use)       6        6
 
 ------ Page Replacement Simulator ------
 (Simulation only: this does not change real Linux memory management.)
 1. FIFO (First In, First Out)
 2. LRU (Least Recently Used)
-3. Run both on the same input and compare
+3. Optimal (replace the page used farthest in the future)
+4. Run all three and compare
 0. Back to main menu
 Choose an option: 

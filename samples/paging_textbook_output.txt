@@ -3,7 +3,8 @@
 (Simulation only: this does not change real Linux memory management.)
 1. FIFO (First In, First Out)
 2. LRU (Least Recently Used)
-3. Run both on the same input and compare
+3. Optimal (replace the page used farthest in the future)
+4. Run all three and compare
 0. Back to main menu
 Choose an option: Page reference string (e.g. 7 0 1 2 0 3): Number of frames (1-10): 
 ===== FIFO (First In, First Out), 3 frames =====
@@ -64,15 +65,46 @@ Page faults:      12
 Hit ratio:        40.00%
 Fault ratio:      60.00%
 
+===== Optimal (farthest next use), 3 frames =====
+Step  Page  | F1  F2  F3  | Result Replaced
+1     7     | 7   -   -   | FAULT 
+2     0     | 7   0   -   | FAULT 
+3     1     | 7   0   1   | FAULT 
+4     2     | 2   0   1   | FAULT  7
+5     0     | 2   0   1   | HIT   
+6     3     | 2   0   3   | FAULT  1
+7     0     | 2   0   3   | HIT   
+8     4     | 2   4   3   | FAULT  0
+9     2     | 2   4   3   | HIT   
+10    3     | 2   4   3   | HIT   
+11    0     | 2   0   3   | FAULT  4
+12    3     | 2   0   3   | HIT   
+13    2     | 2   0   3   | HIT   
+14    1     | 2   0   1   | FAULT  3
+15    2     | 2   0   1   | HIT   
+16    0     | 2   0   1   | HIT   
+17    1     | 2   0   1   | HIT   
+18    7     | 7   0   1   | FAULT  2
+19    0     | 7   0   1   | HIT   
+20    1     | 7   0   1   | HIT   
+
+Total references: 20
+Page hits:        11
+Page faults:      9
+Hit ratio:        55.00%
+Fault ratio:      45.00%
+
 ===== Comparison (3 frames) =====
 Algorithm                      Hits   Faults
 FIFO (First In, First Out)        5       15
 LRU (Least Recently Used)         8       12
+Optimal (farthest next use)      11        9
 
 ------ Page Replacement Simulator ------
 (Simulation only: this does not change real Linux memory management.)
 1. FIFO (First In, First Out)
 2. LRU (Least Recently Used)
-3. Run both on the same input and compare
+3. Optimal (replace the page used farthest in the future)
+4. Run all three and compare
 0. Back to main menu
 Choose an option: 

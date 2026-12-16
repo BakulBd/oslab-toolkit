@@ -1,5 +1,3 @@
-# Small test helpers shared by the Bash test scripts.
-
 PASS_COUNT=0
 FAIL_COUNT=0
 
@@ -17,7 +15,6 @@ check_equal() {
     fi
 }
 
-# Passes when the text contains the pattern (fixed string, not a regex).
 check_contains() {
     local name=$1 pattern=$2 text=$3
 

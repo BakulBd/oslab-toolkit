@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Checks that the main menu starts each module and returns correctly.
 
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$TEST_DIR")"
@@ -34,9 +33,14 @@ output=$(menu "3\n2\n1 2 1 3\n2\n0\n0\n")
 check_contains "paging opens from main menu" "Page Replacement Simulator" "$output"
 check_contains "paging result through main menu" "Page faults:      3" "$output"
 
+output=$(menu "2\n5\n2\nP1 0 3\nP2 0 3\n2\n0\n3\n3\n1 2 3 4 1 2\n3\n0\n0\n")
+check_contains "round robin through main menu" "Round Robin (q=2)" "$output"
+check_contains "optimal through main menu" "Page faults:      4" "$output"
+
 mkdir -p "$WORK_DIR/copy"
 cp -r "$PROJECT_DIR/oslab.sh" "$PROJECT_DIR/scripts" "$WORK_DIR/copy/"
+rm "$WORK_DIR/copy/scripts/scheduler.sh"
 output=$(printf '2\n0\n' | bash "$WORK_DIR/copy/oslab.sh")
-check_contains "missing program gives a helpful message" "'scheduler' is not built yet. Run 'make'" "$output"
+check_contains "missing script gives a helpful message" "scripts/scheduler.sh is missing." "$output"
 
 finish_tests "Main menu integration tests"

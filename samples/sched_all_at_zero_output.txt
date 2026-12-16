@@ -3,9 +3,13 @@
 (Simulation only: this does not change the real Linux scheduler.)
 1. FCFS (First Come, First Served)
 2. SJF (Shortest Job First, non-preemptive)
-3. Run both on the same processes and compare
+3. SRTF (Shortest Remaining Time First, preemptive)
+4. Priority (non-preemptive)
+5. Round Robin
+6. Run all five and compare
 0. Back to main menu
-Choose an option: Number of processes (1-20): Process 1 (ID ARRIVAL BURST): Process 2 (ID ARRIVAL BURST): Process 3 (ID ARRIVAL BURST): 
+Choose an option: Number of processes (1-20): Lower priority number = higher priority.
+Process 1 (ID ARRIVAL BURST PRIORITY): Process 2 (ID ARRIVAL BURST PRIORITY): Process 3 (ID ARRIVAL BURST PRIORITY): Time quantum (1-100): 
 ===== FCFS =====
 Gantt chart:
 +--------+--------+--------+
@@ -36,15 +40,66 @@ P3              0      3           6           6        3
 Average turnaround time: 13.00
 Average waiting time:    3.00
 
+===== SRTF (preemptive SJF) =====
+Gantt chart:
++--------+--------+--------+
+| P2     | P3     | P1     |
++--------+--------+--------+
+0        3        6        30       
+
+Process   Arrival  Burst  Completion  Turnaround  Waiting
+P1              0     24          30          30        6
+P2              0      3           3           3        0
+P3              0      3           6           6        3
+
+Average turnaround time: 13.00
+Average waiting time:    3.00
+
+===== Priority (non-preemptive) =====
+Gantt chart:
++--------+--------+--------+
+| P2     | P3     | P1     |
++--------+--------+--------+
+0        3        6        30       
+
+Process   Arrival  Burst  Priority  Completion  Turnaround  Waiting
+P1              0     24         3          30          30        6
+P2              0      3         1           3           3        0
+P3              0      3         2           6           6        3
+
+Average turnaround time: 13.00
+Average waiting time:    3.00
+
+===== Round Robin (q=4) =====
+Gantt chart:
++--------+--------+--------+--------+
+| P1     | P2     | P3     | P1     |
++--------+--------+--------+--------+
+0        4        7        10       30       
+
+Process   Arrival  Burst  Completion  Turnaround  Waiting
+P1              0     24          30          30        6
+P2              0      3           7           7        4
+P3              0      3          10          10        7
+
+Average turnaround time: 15.67
+Average waiting time:    5.67
+
 ===== Comparison =====
-Algorithm                Avg turnaround   Avg waiting
-FCFS                              27.00         17.00
-SJF (non-preemptive)              13.00          3.00
+Algorithm                    Avg turnaround   Avg waiting
+FCFS                                  27.00         17.00
+SJF (non-preemptive)                  13.00          3.00
+SRTF (preemptive SJF)                 13.00          3.00
+Priority (non-preemptive)             13.00          3.00
+Round Robin (q=4)                     15.67          5.67
 
 ------ CPU Scheduling Simulator ------
 (Simulation only: this does not change the real Linux scheduler.)
 1. FCFS (First Come, First Served)
 2. SJF (Shortest Job First, non-preemptive)
-3. Run both on the same processes and compare
+3. SRTF (Shortest Remaining Time First, preemptive)
+4. Priority (non-preemptive)
+5. Round Robin
+6. Run all five and compare
 0. Back to main menu
 Choose an option: 

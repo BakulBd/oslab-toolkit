@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Tests for scripts/monitor_lib.sh using fake /proc files with known values.
 
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$TEST_DIR/test_helpers.sh"
@@ -9,17 +8,12 @@ WORK_DIR=$(mktemp -d)
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 echo "== CPU usage calculation =="
-# total1 = 1000, idle1 = 800; total2 = 1200, idle2 = 900
-# busy change = 200 - 100 = 100, so 100 / 200 = 50.0%
 check_equal "simple CPU example" "50.0" \
     "$(cpu_percent_between 'cpu  100 0 100 800 0 0 0 0 0 0' 'cpu  150 0 150 900 0 0 0 0 0 0')"
 
-# total1 = 1000, idle1 = 600 + 50 = 650; total2 = 1200, idle2 = 660 + 60 = 720
-# total change = 200, idle change = 70, busy change = 130, so 65.0%
 check_equal "iowait counts as idle" "65.0" \
     "$(cpu_percent_between 'cpu 200 50 100 600 50 0 0 0 0 0' 'cpu 290 50 130 660 60 5 5 0 0 0')"
 
-# guest time is already inside user time, so it must not be added again
 check_equal "guest columns ignored" "50.0" \
     "$(cpu_percent_between 'cpu  100 0 100 800 0 0 0 0 0 0' 'cpu  150 0 150 900 0 0 0 0 5000 5000')"
 
@@ -43,7 +37,6 @@ MemAvailable:    2048000 kB
 Buffers:          100000 kB
 EOF
 PROC_MEMINFO="$WORK_DIR/meminfo"
-# used = 8192000 - 2048000 = 6144000 kB = 75.0%
 check_equal "memory stats from fake meminfo" "8192000 2048000 6144000 75.0" "$(get_memory_stats)"
 output=$(show_memory_usage)
 check_contains "total RAM in MiB (8192000 / 1024)" "Total RAM     : 8000 MiB" "$output"

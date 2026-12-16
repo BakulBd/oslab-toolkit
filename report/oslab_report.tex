@@ -1,0 +1,1495 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================
+% Packages
+% ============================================================
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage{fvextra}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+
+% ============================================================
+% Language and Fonts (XeLaTeX / LuaLaTeX)
+% ============================================================
+\setdefaultlanguage{english}
+\setotherlanguage{bengali}
+
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[BoldFont={Latin Modern Mono}, BoldFeatures={FakeBold=2}]
+
+\IfFontExistsTF{Noto Serif Bengali}{
+    \newfontfamily\bengalifont[Script=Bengali]{Noto Serif Bengali}
+}{
+    \IfFontExistsTF{Noto Sans Bengali}{
+        \newfontfamily\bengalifont[Script=Bengali]{Noto Sans Bengali}
+    }{
+        \IfFontExistsTF{Lohit Bengali}{
+            \newfontfamily\bengalifont[Script=Bengali]{Lohit Bengali}
+        }{
+            \let\bengalifont\normalfont
+        }
+    }
+}
+\newcommand{\bn}[1]{{\bengalifont #1}}
+
+% ============================================================
+% Paragraph and Spacing
+% ============================================================
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+
+% ============================================================
+% Diagram Palette
+% ============================================================
+\definecolor{diagBlue}{HTML}{1F4E79}
+\definecolor{diagFill}{HTML}{EAF2F8}
+\definecolor{diagFillAlt}{HTML}{FBF3E7}
+\definecolor{diagAccent}{HTML}{B9770E}
+\definecolor{diagGray}{HTML}{595959}
+\definecolor{diagLine}{HTML}{9DB4C9}
+
+\tikzset{
+  procbox/.style={rectangle, rounded corners=2.5pt, draw=diagBlue,
+    line width=0.8pt, fill=diagFill, minimum width=2.7cm,
+    minimum height=1.15cm, align=center, font=\small, text width=2.5cm,
+    inner sep=3pt},
+  endbox/.style={rectangle, rounded corners=2.5pt, draw=diagGray,
+    line width=0.8pt, fill=gray!12, minimum width=2.4cm,
+    minimum height=1.0cm, align=center, font=\small\itshape,
+    text width=2.2cm, inner sep=3pt},
+  decisionbox/.style={diamond, draw=diagAccent, line width=0.8pt,
+    fill=diagFillAlt, aspect=2.2, align=center, font=\small,
+    inner sep=2pt},
+  arr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, diagBlue},
+  arrgray/.style={-{Latex[length=2mm,width=1.4mm]}, diagGray},
+  captiontxt/.style={font=\footnotesize\itshape, align=center,
+    text width=2.7cm, text=diagGray}
+}
+
+% ============================================================
+% Hyperlinks
+% ============================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=diagBlue,
+    citecolor=diagBlue,
+    pdftitle={KernelX Project Report},
+    pdfauthor={Bakul Ahmed and Sujan Bhuiyan}
+}
+
+% ============================================================
+% Header / Footer
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{KernelX}
+\lhead{CSE 402 -- Operating System Lab}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+% ============================================================
+% Chapter Formatting
+% ============================================================
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries}
+  {\chaptername\ \thechapter}
+  {12pt}
+  {\Large}
+
+\titlespacing*{\chapter}{0pt}{20pt}{20pt}
+
+% ============================================================
+% Graphics Path
+% ============================================================
+\graphicspath{{figures/}}
+
+% ============================================================
+% Code Environments
+% ============================================================
+\DefineVerbatimEnvironment{plaincode}{Verbatim}{%
+    fontsize=\small,
+    breaklines=true,
+    breakanywhere=false,
+    xleftmargin=3em,
+    xrightmargin=3em
+}
+
+% ============================================================
+% Algorithm formatting
+% ============================================================
+\floatname{algorithm}{Algorithm}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\algrenewcommand\algorithmicforall{\textbf{for each}}
+
+% ============================================================
+% Table Column Types
+% ============================================================
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+\captionsetup{font=small, labelfont=bf}
+
+% ============================================================
+% Document Body
+% ============================================================
+\begin{document}
+% ─────────────────────────────────────────────────────────────
+% Cover Page
+% ─────────────────────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+    \IfFileExists{figures/gub_logo.png}{
+        \includegraphics[width=0.40\textwidth]{gub_logo.png}\par
+    }{
+        \begin{tikzpicture}
+            \draw[diagBlue, line width=1.1pt] (0,0) circle (1.45cm);
+            \draw[diagBlue, line width=0.5pt] (0,0) circle (1.62cm);
+            \node[align=center, text width=2.15cm, font=\bfseries\footnotesize,
+                  text=diagBlue] at (0,0) {GREEN\\UNIVERSITY\\[1pt]OF BANGLADESH};
+        \end{tikzpicture}\par
+    }
+    {\Large\itshape Green University of Bangladesh\par}
+    {\normalsize\itshape Department of Computer Science and Engineering (CSE)\\
+    Semester: Fall, 2026, B.Sc.\ in CSE (Day)\par}
+    \noindent\rule{\textwidth}{1pt}\\[0.4cm]
+    {\Huge\bfseries KernelX\par}
+    {\Large\bfseries A Linux System Monitor with CPU Scheduling and Page Replacement Simulators in Bash\par}
+    \noindent\rule{\textwidth}{1pt}
+
+    {\itshape
+    Course Title: Operating System Lab\\
+    Course Code: CSE 402\\
+    Section: D1\par}
+
+    \textbf{\underline{Students Details}}\\[0.5cm]
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Name} & \textbf{ID} \\
+        \hline
+        Bakul Ahmed & 232002184 \\
+        \hline
+        Sujan Bhuiyan & 232002193 \\
+        \hline
+    \end{tabular}
+
+    {\itshape
+    Last Submission Date: 16.12.2026\\
+    Course Teacher's Name: Ms. Abida Sultana\par}
+
+    \vspace{0.5cm}
+    {\itshape For teachers use only: \textcolor{red}{Don't write anything inside this box}}\par
+
+    \begin{tabularx}{0.9\textwidth}{|X|X|}
+        \hline
+        \multicolumn{2}{|c|}{\textbf{Lab Project Status}} \\
+        \hline
+        \textbf{Marks:} & \textbf{Signature:} \\[0.5cm]
+        \textbf{Comments:} & \textbf{Date:} \\[0.5cm]
+        \hline
+    \end{tabularx}
+\end{titlepage}
+
+% ─────────────────────────────────────────────────────────────
+% Table of Contents
+% ─────────────────────────────────────────────────────────────
+\tableofcontents
+\clearpage
+
+% ============================================================
+\chapter{Introduction}
+% ============================================================
+
+\section{Project Overview}
+
+\textbf{KernelX} is a menu-driven command line program for Linux, written
+entirely in Bash for the Operating System Lab. It puts three tools behind one main
+menu:
+\begin{enumerate}
+    \item \textbf{Linux System Monitor:} shows real CPU, memory, disk and process
+          figures read from \texttt{/proc/stat}, \texttt{/proc/meminfo}, \texttt{ps}
+          and \texttt{df}, saves readings to a CSV file and warns when CPU or memory
+          use passes a limit.
+    \item \textbf{CPU Scheduling Simulator:} runs FCFS, SJF, SRTF, Priority and
+          Round Robin on processes typed in by the user, draws the Gantt chart and
+          works out completion, turnaround and waiting time for each process.
+    \item \textbf{Page Replacement Simulator:} runs FIFO, LRU and Optimal on a page
+          reference string and prints the frames after every reference, with the
+          page that was replaced.
+\end{enumerate}
+
+Only the monitor touches the real system, and it only reads. The two simulators work
+on the numbers they are given and do not change how Linux schedules processes or
+manages memory; each simulator menu says so on screen. Since everything is a shell
+script, there is nothing to compile and no root access is needed.
+
+\section{Motivation}
+
+Most of what the OS course covers happens out of sight. The scheduler picks a process
+many times a second and the memory manager moves pages without telling anyone. In
+class we solve these problems on paper: draw a Gantt chart, count page faults and
+compare with the answer at the back of the book. A program that does the same work
+on screen, one step at a time, lets a hand calculation be checked against a second
+source. The monitor part came from wanting to see the real numbers Linux keeps about
+itself, and to know where each one comes from.
+
+\subsection{Illustrative Problem Scenarios}
+
+\paragraph{Scenario 1: Free memory that is not really free}
+At one moment while writing this report, our development machine showed:
+
+\begin{plaincode}
+MemTotal:       15659320 kB
+MemFree:          619708 kB
+MemAvailable:    8503028 kB
+\end{plaincode}
+
+Going by \texttt{MemFree}, less than 1 GB of 15 GB was left. In fact more than 8 GB
+was available, because Linux uses idle memory as file cache and hands it back as soon
+as a program asks for it. A monitor that reports \texttt{MemFree} would make a
+healthy machine look almost full.
+
+\paragraph{Scenario 2: Two answers to the same Round Robin exercise}
+Take four processes given as (ID, arrival, burst):
+
+\begin{plaincode}
+P1 0 7
+P2 2 4
+P3 4 1
+P4 5 4
+\end{plaincode}
+
+With a quantum of 2, P1 uses up its second slice at time 6. If P3 had arrived exactly
+when a slice ended, it would not be obvious whether P3 or the preempted process goes
+into the queue first. The two choices give different waiting times, and both look
+correct on paper. A simulator has to pick one rule and apply it every time.
+
+\begin{quote}
+\textbf{Main goal:} build one small tool that shows real system figures with their
+source, and reproduces the textbook scheduling and paging exercises exactly, using
+nothing but Bash and the standard Linux command line tools.
+\end{quote}
+
+\section{Problem Definition}
+
+\subsection{Problem Statement}
+
+The project deals with five problems:
+\begin{enumerate}
+    \item \textbf{Numbers without an explanation:} \texttt{top} and \texttt{free}
+          print figures but do not show how they are calculated, and the most obvious
+          field (\texttt{MemFree}) is the wrong one to use.
+    \item \textbf{No way to check paper exercises:} a scheduling or paging exercise
+          is normally checked against a single worked example in the textbook.
+    \item \textbf{Unstated tie rules:} when two processes are equally good choices,
+          the result depends on a rule that exercises often leave out.
+    \item \textbf{Fragile input handling:} a lab program that crashes on a letter, a
+          negative number or \texttt{08} cannot be given to someone else to use.
+    \item \textbf{Shell-only implementation:} the lab asks for shell scripting, and
+          Bash has no floating point numbers, no structures and only simple arrays.
+\end{enumerate}
+
+\subsection{Engineering Challenges}
+
+\begin{itemize}
+    \item \textbf{Exact results with integer arithmetic:} averages such as 8.75 and
+          percentages such as 65.0\% have to be produced from a shell that only knows
+          whole numbers.
+    \item \textbf{Deterministic output:} the same input must always give the same
+          Gantt chart, so every tie has to be broken by a fixed rule.
+    \item \textbf{Robustness:} every prompt must survive wrong input, very long lines
+          and the end of input without crashing or looping forever.
+    \item \textbf{Speed in an interpreted language:} a tick-by-tick SRTF loop or a
+          Round Robin run with quantum 1 can take tens of thousands of iterations.
+    \item \textbf{Testability:} the algorithms must be callable from test scripts
+          without going through the menus.
+\end{itemize}
+
+\newpage
+\subsection{Complex Engineering Problem}
+
+Table~\ref{tab:complex_problems} lists the Complex Engineering Problem attributes
+(WP1--WP7) that apply to KernelX and how each appears in the project.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Complex Engineering Problems (WP) Addressed by KernelX}
+\label{tab:complex_problems}
+\begin{tabularx}{\textwidth}{|c|p{0.26\textwidth}|X|}
+    \hline
+    \textbf{No.} & \textbf{Attribute} & \textbf{Justification in KernelX} \\
+    \hline
+    \textbf{WP1} & Depth of Knowledge Required &
+    Needs CPU scheduling and page replacement theory, the layout of the Linux
+    \texttt{/proc} file system, how the kernel counts CPU time and available memory,
+    and Bash scripting including its arithmetic and quoting rules. \\
+    \hline
+    \textbf{WP2} & Range of Conflicting Requirements &
+    Results must be exact to two decimal places while Bash has only integer
+    arithmetic; SRTF must be correct at every time unit yet fast enough in an
+    interpreted shell; input must be strict without being unfriendly. \\
+    \hline
+    \textbf{WP3} & Depth of Analysis Required &
+    Each algorithm had to be traced by hand, including ties, idle gaps and
+    preemption at arrival times, before the expected results could be written into
+    the tests. CPU usage needs two samples and the difference between them. \\
+    \hline
+    \textbf{WP4} & Familiarity of Issues &
+    Several problems are easy to miss: \texttt{MemFree} versus
+    \texttt{MemAvailable}, guest time counted twice, octal parsing of \texttt{08},
+    locale-dependent decimals, and the meaning of \texttt{\%CPU} in \texttt{ps}. \\
+    \hline
+    \textbf{WP7} & Interdependence &
+    Three modules share one input library, one main menu and one test runner. A
+    change in the input rules or in the scheduling engine affects the menus, the
+    sample outputs and four test suites at once. \\
+    \hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\subsection{Complex Engineering Activities}
+
+The work on KernelX also matches the Complex Engineering Activities
+(EA1--EA5) listed in Table~\ref{tab:complex_activities}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Complex Engineering Activities (EA) Executed in KernelX}
+\label{tab:complex_activities}
+\begin{tabularx}{\textwidth}{|c|p{0.26\textwidth}|X|}
+    \hline
+    \textbf{No.} & \textbf{Attribute} & \textbf{Justification in KernelX} \\
+    \hline
+    \textbf{EA1} & Range of Resources &
+    Uses kernel interfaces (\texttt{/proc/stat}, \texttt{/proc/meminfo}), system
+    commands (\texttt{ps}, \texttt{df}, \texttt{free}), text tools (\texttt{awk},
+    \texttt{grep}, \texttt{sort}), a configuration file, a CSV log, Git, GitHub and
+    the course textbooks. \\
+    \hline
+    \textbf{EA2} & Level of Interactions &
+    The program talks to the user through nested menus, to the kernel through
+    \texttt{/proc}, to the file system through the log and configuration files, and
+    to the test scripts through piped input. \\
+    \hline
+    \textbf{EA3} & Innovation &
+    SRTF is simulated event by event instead of tick by tick; FIFO and LRU share one
+    time-stamp mechanism; all five schedulers share one Gantt and result printer;
+    the tests use fake \texttt{/proc} files to check the CPU formula exactly. \\
+    \hline
+    \textbf{EA4} & Consequences to Society and Environment &
+    Gives students a free, offline way to check scheduling and paging exercises, and
+    shows how to read system load correctly without installing anything or using
+    root access. \\
+    \hline
+    \textbf{EA5} & Familiarity of Activities &
+    Writing numeric simulators and a test framework in plain Bash, with no compiled
+    language and no outside libraries, is not the usual way such tools are built and
+    needed its own workarounds. \\
+    \hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\section{Research and Engineering Gap}
+
+Standard tools show the result of a measurement but hide the steps. For CPU usage the
+steps are short but easy to get wrong: a single reading of \texttt{/proc/stat} only
+gives the average since boot, so two readings are needed.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.75cm]
+\node[procbox] (b1) {\textbf{First\\Reading}};
+\node[procbox, right=of b1] (b2) {\textbf{Wait\\1 Second}};
+\node[procbox, right=of b2] (b3) {\textbf{Second\\Reading}};
+\node[procbox, right=of b3] (b4) {\textbf{Usage from\\Difference}};
+\draw[arr] (b1) -- (b2);
+\draw[arr] (b2) -- (b3);
+\draw[arr] (b3) -- (b4);
+\node[captiontxt, below=0.12cm of b1] {\texttt{\footnotesize cpu} line of \texttt{\footnotesize /proc/stat}};
+\node[captiontxt, below=0.12cm of b2] {CPU keeps working};
+\node[captiontxt, below=0.12cm of b3] {Same line again};
+\node[captiontxt, below=0.12cm of b4] {Busy share of the change};
+\end{tikzpicture}
+\caption{Measuring Current CPU Usage}
+\label{fig:cpu_pipeline}
+\end{figure}
+
+For the simulators the gap is between a paper exercise and a checked answer. Every
+simulation in KernelX follows the same path:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.75cm]
+\node[procbox] (c1) {\textbf{Typed\\Input}};
+\node[procbox, right=of c1] (c2) {\textbf{Input\\Validation}};
+\node[procbox, right=of c2] (c3) {\textbf{Algorithm\\Library}};
+\node[procbox, right=of c3] (c4) {\textbf{Printed\\Result}};
+\draw[arr] (c1) -- (c2);
+\draw[arr] (c2) -- (c3);
+\draw[arr] (c3) -- (c4);
+\node[captiontxt, below=0.12cm of c1] {\texttt{\footnotesize P1 0 7 3}};
+\node[captiontxt, below=0.12cm of c2] {Range and format checks};
+\node[captiontxt, below=0.12cm of c3] {Fixed tie rules};
+\node[captiontxt, below=0.12cm of c4] {Gantt chart, times, faults};
+\end{tikzpicture}
+\caption{Simulation Pipeline}
+\label{fig:sim_pipeline}
+\end{figure}
+
+Because the algorithm libraries never read from the keyboard or print a menu, the
+same functions can be called directly by the tests with inputs whose answers are
+already known.
+
+\newpage
+\section{Objectives}
+
+The objectives of this project are:
+\begin{enumerate}
+    \item To show real CPU, memory, disk and process data without root access.
+    \item To save measurements to a CSV file and warn when a threshold is crossed.
+    \item To simulate FCFS, SJF, SRTF, Priority and Round Robin scheduling with a
+          Gantt chart and per-process times, and compare all five on the same input.
+    \item To simulate FIFO, LRU and Optimal page replacement step by step and compare
+          their fault counts.
+    \item To reject wrong input with a clear message and never crash or loop forever.
+    \item To check every part with automated tests whose answers were worked out by
+          hand first.
+    \item To keep the whole project in Bash, with no compiled code.
+\end{enumerate}
+
+\section{Project Contributions}
+
+The main contributions of the project are:
+\begin{enumerate}
+    \item \textbf{Live System Monitor:} CPU usage from two \texttt{/proc/stat}
+          readings, memory from \texttt{MemAvailable}, filtered disk usage, process
+          list, CSV logging and threshold alerts.
+    \item \textbf{Five-Algorithm Scheduling Engine:} one engine that runs FCFS, SJF,
+          SRTF, Priority and Round Robin with fixed tie rules, idle-time handling and
+          a merged, wrapped Gantt chart.
+    \item \textbf{Three-Algorithm Paging Engine:} FIFO, LRU and Optimal with a
+          step table that shows the frames, the result and the replaced page.
+    \item \textbf{Shared Input Layer:} one pair of functions that reads and checks
+          every value typed into any menu.
+    \item \textbf{Test Suite:} 547 automated checks, including hand-solved schedules
+          and page tables, fake \texttt{/proc} data and a configuration file that
+          tries to run a command.
+\end{enumerate}
+
+% ============================================================
+\chapter{Design, Development, and Implementation}
+% ============================================================
+
+\section{System Architecture}
+
+Each module is split into a menu script, which reads input, and a library, which does
+the work. The main menu starts each module as a separate Bash process, so a module
+that exits for any reason drops back to the main menu.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 1.1cm]
+\node[endbox] (user) {User at the terminal};
+\node[procbox, below=of user] (menu) {\texttt{oslab.sh}\\main menu};
+\node[procbox, below=0.9cm of menu] (sched) {\texttt{scheduler.sh}};
+\node[procbox, left=of sched] (mon) {\texttt{monitor.sh}};
+\node[procbox, right=of sched] (page) {\texttt{paging.sh}};
+\node[procbox, text width=3.3cm, below=of mon] (monlib) {\footnotesize\texttt{monitor\_lib.sh}};
+\node[procbox, text width=3.3cm, below=of sched] (schedlib) {\footnotesize\texttt{scheduling\_lib.sh}};
+\node[procbox, text width=3.3cm, below=of page] (pagelib) {\footnotesize\texttt{paging\_lib.sh}};
+\node[endbox, below=of monlib] (proc) {\texttt{/proc}, \texttt{ps}, \texttt{df}, CSV log};
+\node[endbox, below=of schedlib] (gantt) {Gantt chart and times};
+\node[endbox, below=of pagelib] (frames) {Frame table and faults};
+\node[procbox, right=1.1cm of menu, fill=diagFillAlt, draw=diagAccent] (common) {\texttt{common.sh}\\input checks};
+\draw[arr] (user) -- (menu);
+\draw[arr] (menu) -- node[left, font=\footnotesize, pos=0.4] {1} (mon);
+\draw[arr] (menu) -- node[left, font=\footnotesize] {2} (sched);
+\draw[arr] (menu) -- node[right, font=\footnotesize, pos=0.4] {3} (page);
+\draw[arr] (mon) -- (monlib);
+\draw[arr] (sched) -- (schedlib);
+\draw[arr] (page) -- (pagelib);
+\draw[arr, <->] (monlib) -- (proc);
+\draw[arr] (schedlib) -- (gantt);
+\draw[arr] (pagelib) -- (frames);
+\draw[arrgray, dashed] (common) -- (menu);
+\end{tikzpicture}
+\caption{High-Level Architecture of KernelX}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Project Files}
+\label{tab:files}
+\begin{tabularx}{\textwidth}{|L{0.33\textwidth}|Y|}
+    \hline
+    \textbf{File} & \textbf{Purpose} \\
+    \hline
+    \texttt{oslab.sh} & Main menu \\
+    \hline
+    \texttt{scripts/common.sh} & Reading a line and checking whole numbers, used by every menu \\
+    \hline
+    \texttt{scripts/monitor\_lib.sh} & CPU, memory, disk, process, alert and CSV functions \\
+    \hline
+    \texttt{scripts/monitor.sh} & System monitor menu \\
+    \hline
+    \texttt{scripts/scheduling\_lib.sh} & The five scheduling algorithms, Gantt chart and result table \\
+    \hline
+    \texttt{scripts/scheduler.sh} & Scheduler menu and process input \\
+    \hline
+    \texttt{scripts/paging\_lib.sh} & FIFO, LRU and Optimal, frame table \\
+    \hline
+    \texttt{scripts/paging.sh} & Paging menu and reference string input \\
+    \hline
+    \texttt{config/thresholds.conf} & CPU and memory alert thresholds \\
+    \hline
+    \texttt{tests/} & Four test scripts, a runner and the sample input files \\
+    \hline
+    \texttt{samples/} & Saved output for every sample input and a real CSV log \\
+    \hline
+\end{tabularx}
+\end{table}
+
+\section{Implementation Components}
+
+\subsection{Shared Input Functions}
+
+Every value typed into any menu goes through two functions in \texttt{common.sh}.
+\texttt{read\_line} uses \texttt{read -r}, trims spaces at both ends and refuses lines
+of 255 characters or more. \texttt{parse\_int} accepts only text that matches
+\verb|^[+-]?[0-9]{1,9}$| and then checks the range. Nothing the user types is passed
+to \texttt{eval} or run as a command. When input ends (Ctrl+D, or the end of a file
+piped into the program) every menu exits cleanly.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm]
+\node[endbox] (in) {Line typed by the user};
+\node[procbox, below=of in] (rl) {Trim spaces, check length};
+\node[decisionbox, below=0.7cm of rl] (ok) {Valid?};
+\node[procbox, below=0.8cm of ok] (store) {Store the value};
+\node[procbox, right=1.6cm of ok] (err) {Print an example};
+\node[endbox, left=2.6cm of rl] (eof) {Leave the menu};
+\draw[arr] (in) -- (rl);
+\draw[arr] (rl) -- (ok);
+\draw[arr] (ok) -- node[left, font=\footnotesize] {Yes} (store);
+\draw[arr] (ok) -- node[above, font=\footnotesize] {No} (err);
+\draw[arr] (err) |- (rl);
+\draw[arr] (rl) -- node[above, font=\footnotesize] {End of input} (eof);
+\end{tikzpicture}
+\caption{Input Validation Flow}
+\label{fig:input_flow}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Accepted Input}
+\label{tab:input_rules}
+\begin{tabularx}{\textwidth}{|L{0.27\textwidth}|Y|L{0.17\textwidth}|}
+    \hline
+    \textbf{Input} & \textbf{Allowed} & \textbf{Example} \\
+    \hline
+    Menu choice & Only the listed numbers & \texttt{3} \\
+    \hline
+    Number of processes & 1 to 20 & \texttt{4} \\
+    \hline
+    Process line & ID of 1--6 letters or digits, arrival 0--1000, burst 1--1000 & \texttt{P1 0 7} \\
+    \hline
+    Priority (options 4 and 6) & Fourth number, 0--99, lower is more urgent & \texttt{P1 0 7 2} \\
+    \hline
+    Time quantum (options 5 and 6) & 1 to 100 & \texttt{2} \\
+    \hline
+    Reference string & 1 to 50 pages, each 0--99, spaces or commas & \texttt{7,0,1,2} \\
+    \hline
+    Frames & 1 to 10 & \texttt{3} \\
+    \hline
+    Alert threshold & 1 to 100 percent & \texttt{80} \\
+    \hline
+\end{tabularx}
+\end{table}
+
+\subsection{System Monitor}
+
+The first line of \texttt{/proc/stat} holds the time all CPUs have spent in each
+state since boot, in clock ticks:
+
+\begin{plaincode}[fontsize=\footnotesize, xleftmargin=1em, xrightmargin=0pt]
+cpu  user nice system idle iowait irq softirq steal guest guest_nice
+\end{plaincode}
+
+\texttt{get\_cpu\_usage} reads this line twice, one second apart, and passes both to
+\texttt{awk}, which computes
+\[
+\text{total} = \sum_{\text{user}}^{\text{steal}} t_i, \qquad
+\text{idle} = t_{\text{idle}} + t_{\text{iowait}}, \qquad
+\text{CPU\%} = \frac{\Delta\text{total} - \Delta\text{idle}}{\Delta\text{total}} \times 100 .
+\]
+The two guest columns are left out on purpose: the kernel already counts guest time
+inside \texttt{user}, so adding it again would count it twice. If the total did not
+change between the readings, the function returns an error instead of dividing by
+zero.
+
+Memory comes from \texttt{/proc/meminfo} as
+\[
+\text{Used} = \text{MemTotal} - \text{MemAvailable},
+\]
+the same rule that \texttt{free} uses (Scenario 1 shows why \texttt{MemFree} is not
+used). Disk usage comes from \texttt{df -h} with virtual file systems such as
+\texttt{tmpfs} and \texttt{squashfs} filtered out, since on Ubuntu they would fill most
+of the screen.
+
+Each CSV row holds the time, CPU \%, memory \%, used and total memory, root disk \%,
+process count and an alert status of \texttt{OK}, \texttt{CPU}, \texttt{MEM} or
+\texttt{CPU+MEM}. A value that cannot be read is written as \texttt{NA} so the
+columns still line up. The thresholds live in \texttt{config/thresholds.conf} as two
+\texttt{KEY=value} lines. Loading that file with \texttt{source} would be shorter,
+but anything written in it would then run as a command, so the script reads the two
+keys with \texttt{grep} and accepts only whole numbers from 1 to 100.
+
+\subsection{Data Without Structures}
+
+Bash has no \texttt{struct}, so each field is kept in its own indexed array. Index 2
+in every process array belongs to the third process.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Arrays Used by the Simulators}
+\label{tab:arrays}
+\begin{tabularx}{\textwidth}{|L{0.42\textwidth}|Y|}
+    \hline
+    \textbf{Arrays} & \textbf{Meaning} \\
+    \hline
+    \texttt{P\_ID P\_AT P\_BT P\_PR} & Process ID, arrival, burst and priority as typed \\
+    \hline
+    \texttt{P\_RT P\_DONE} & Remaining time and finished flag during a run \\
+    \hline
+    \texttt{P\_CT P\_TAT P\_WT} & Completion, turnaround and waiting time \\
+    \hline
+    \texttt{G\_ID G\_START G\_END} & One entry per Gantt chart block \\
+    \hline
+    \texttt{FRAMES STAMP} & Page held by each frame and its time stamp \\
+    \hline
+    \texttt{STEP\_PAGE STEP\_HIT STEP\_REPLACED STEP\_FRAMES} & One entry per reference, for the step table \\
+    \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Scheduling Engine}
+
+For each process the simulator reports
+\[
+\text{TAT} = \text{CT} - \text{AT}, \qquad \text{WT} = \text{TAT} - \text{BT}
+\]
+(completion, arrival, burst, turnaround and waiting time). FCFS, SJF and Priority
+share one loop; the only part that differs is the rule for which of two ready
+processes goes first, kept in a small function called \texttt{runs\_before}. Ties
+always fall back to the earlier arrival and then to the order the processes were
+typed in. In Priority scheduling a lower number means a higher priority, as in the
+textbook~[1]. If no process has arrived yet, the CPU stays idle until the next
+arrival and the Gantt chart shows the gap as an \texttt{IDLE} block.
+
+SRTF and Round Robin use the remaining time in \texttt{P\_RT}. For Round Robin the
+rule from Scenario 2 is fixed as follows: processes that arrive during a slice join
+the queue before the process that was just preempted. A unit test pins this order so
+it cannot change by accident.
+
+\subsection{Gantt Chart Output}
+
+All five algorithms add blocks through one function, \texttt{add\_slot}. When the
+same process runs twice in a row (for example a lone process in Round Robin), the new
+block is merged into the previous one, so the chart shows one block instead of a row
+of identical ones. A chart longer than ten blocks is printed in rows of ten so that it
+fits in a normal terminal.
+
+\subsection{Page Replacement Engine}
+
+A page fault happens when the requested page is not in any frame. FIFO and LRU differ
+by one line: every frame has a time stamp and the victim is the frame with the
+smallest stamp. FIFO sets the stamp when a page is loaded and never touches it again,
+while LRU also updates it on every hit. Optimal ignores the stamps and looks ahead in
+the reference string for the page that will be needed last, or never~[5]. If two
+pages are never used again, the one in the lower frame is replaced.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm]
+\node[decisionbox] (q1) {Page already\\in a frame?};
+\node[procbox, below left=1.0cm and 0.6cm of q1] (hit) {Hit\\(LRU updates the stamp)};
+\node[decisionbox, below right=1.0cm and 0.2cm of q1] (q2) {Empty\\frame?};
+\node[procbox, below left=1.0cm and -0.4cm of q2] (load) {Load into the empty frame};
+\node[procbox, below right=1.0cm and -0.4cm of q2] (victim) {Replace a victim chosen by the algorithm};
+\draw[arr] (q1) -| node[above, pos=0.25, font=\footnotesize] {Yes} (hit);
+\draw[arr] (q1) -| node[above, pos=0.25, font=\footnotesize] {No (fault)} (q2);
+\draw[arr] (q2) -| node[above, pos=0.25, font=\footnotesize] {Yes} (load);
+\draw[arr] (q2) -| node[above, pos=0.25, font=\footnotesize] {No} (victim);
+\end{tikzpicture}
+\caption{Handling One Page Reference}
+\label{fig:page_flow}
+\end{figure}
+
+FIFO has a known oddity called Belady's anomaly~[6]: adding a frame can increase the
+number of faults. The string \texttt{1 2 3 4 1 2 5 1 2 3 4 5} gives 9 faults with
+3 frames and 10 with 4. LRU and Optimal never behave this way.
+
+\subsection{Handling Bash Limitations}
+
+\paragraph{No decimals.} \verb|$(( 35 / 4 ))| gives 8, not 8.75. Every average and
+ratio is therefore computed in \texttt{awk}, which uses floating point.
+
+\paragraph{Locale.} \texttt{printf} follows the system locale, and in a locale that
+writes decimals with a comma it would reject \texttt{8.75}. Every script sets
+\texttt{LC\_ALL=C} so the output looks the same on every machine.
+
+\paragraph{Leading zeros.} Bash reads a number that starts with 0 as octal, so
+\verb|$(( 08 ))| fails with ``value too great for base''. Typing an arrival time as
+\texttt{08} is natural, so every number is forced to base 10 with \verb|10#| before
+any arithmetic.
+
+\paragraph{The meaning of \%CPU in ps.} The \texttt{\%CPU} column of \texttt{ps} is
+the CPU time a process has used divided by how long it has existed, not its current
+usage. A program that was busy for a minute and then idle for an hour shows almost
+nothing. The monitor prints a short note about this above the process list.
+
+% ============================================================
+\chapter{Algorithms and Processing Methods}
+% ============================================================
+
+\section{CPU Usage Measurement}
+
+\begin{algorithm}[H]
+\caption{Current CPU Usage}
+\label{alg:cpu}
+\begin{algorithmic}[1]
+\Require path of \texttt{/proc/stat}, waiting time $d$ (1 second)
+\Ensure CPU usage in percent, or an error
+\State $a \gets$ the \texttt{cpu} line; wait $d$ seconds; $b \gets$ the \texttt{cpu} line
+\State $\Delta total \gets \sum_{i=user}^{steal} (b_i - a_i)$
+\State $\Delta idle \gets (b_{idle} + b_{iowait}) - (a_{idle} + a_{iowait})$
+\If{$\Delta total \le 0$}
+    \State \Return error
+\EndIf
+\State \Return $100 \times (\Delta total - \Delta idle) / \Delta total$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Non-Preemptive Scheduling}
+
+\begin{algorithm}[H]
+\caption{FCFS, SJF and Priority (Non-Preemptive)}
+\label{alg:nonpreemptive}
+\begin{algorithmic}[1]
+\Require $n$ processes with arrival, burst and priority; the algorithm
+\Ensure Gantt blocks and $CT$, $TAT$, $WT$ for every process
+\State $time \gets 0$
+\While{some process is not finished}
+  \State $p \gets$ best unfinished process with $arrival \le time$ by \texttt{runs\_before}
+  \If{there is no such process}
+     \State add an \texttt{IDLE} block up to the next arrival; $time \gets$ next arrival
+  \Else
+     \State add a block for $p$ from $time$ to $time + burst_p$
+     \State $time \gets time + burst_p$; \ $CT_p \gets time$
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\section{Shortest Remaining Time First}
+
+SRTF could be simulated one time unit at a time, choosing again at every tick. With 20
+processes and bursts up to 1000 that means up to 20{,}000 rounds of a Bash loop. The
+choice can only change when a process arrives or one finishes, so the script runs the
+chosen process up to whichever of those comes first and only chooses again there.
+
+\begin{algorithm}[H]
+\caption{SRTF (Event-Based)}
+\label{alg:srtf}
+\begin{algorithmic}[1]
+\Require $n$ processes with arrival and burst
+\Ensure Gantt blocks and $CT$, $TAT$, $WT$ for every process
+\While{some process is not finished}
+  \State $p \gets$ ready process with the least remaining time
+  \If{there is no such process}
+     \State idle until the next arrival
+  \Else
+     \State $run \gets \min(remaining_p,\ \text{next arrival} - time)$
+     \State add a block for $p$; \ $time \gets time + run$; \ $remaining_p \gets remaining_p - run$
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\section{Round Robin}
+
+\begin{algorithm}[H]
+\caption{Round Robin with Quantum $q$}
+\label{alg:rr}
+\begin{algorithmic}[1]
+\Require $n$ processes with arrival and burst; quantum $q$
+\Ensure Gantt blocks and $CT$, $TAT$, $WT$ for every process
+\While{some process is not finished}
+  \State add newly arrived processes to the back of the queue
+  \If{the queue is empty}
+     \State idle until the next arrival
+  \Else
+     \State $p \gets$ front of the queue; \ $run \gets \min(q, remaining_p)$
+     \State add a block for $p$; \ $time \gets time + run$
+     \State add processes that arrived during the slice
+     \If{$remaining_p > 0$} \State put $p$ at the back of the queue \EndIf
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\section{Page Replacement}
+
+\begin{algorithm}[H]
+\caption{FIFO, LRU and Optimal}
+\label{alg:paging}
+\begin{algorithmic}[1]
+\Require reference string $ref_0 \ldots ref_{n-1}$, number of frames, the algorithm
+\Ensure frames after every step, hits, faults and the replaced pages
+\For{$t \gets 0$ \textbf{to} $n-1$}
+  \If{$ref_t$ is in frame $s$}
+     \State count a hit; \textbf{if} LRU \textbf{then} $stamp_s \gets t$
+  \Else
+     \State count a fault
+     \If{a frame is empty} \State $s \gets$ the first empty frame
+     \ElsIf{Optimal} \State $s \gets$ frame whose page is next used furthest after $t$
+     \Else \State $s \gets$ frame with the smallest $stamp$
+     \EndIf
+     \State $frame_s \gets ref_t$; \ $stamp_s \gets t$
+  \EndIf
+  \State save the frames for step $t$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+% ============================================================
+\chapter{Implementation Environment}
+% ============================================================
+
+\section{Tools and Technologies}
+
+\begin{itemize}
+    \item \textbf{Language:} GNU Bash 5.3
+    \item \textbf{Text Tools:} \texttt{awk}, \texttt{grep}, \texttt{sort}, \texttt{cut}
+    \item \textbf{System Interfaces:} \texttt{/proc/stat}, \texttt{/proc/meminfo},
+          \texttt{ps}, \texttt{df}, \texttt{free}, \texttt{date}
+    \item \textbf{Operating System:} Ubuntu 26.04 LTS, Linux kernel 7.0
+    \item \textbf{Machine:} 15 GB RAM, NVMe SSD
+    \item \textbf{Editor and Terminal:} Visual Studio Code, xfce4-terminal
+    \item \textbf{Build Tool:} GNU Make (\texttt{make run}, \texttt{make test})
+    \item \textbf{Version Control:} Git
+    \item \textbf{Repository Platform:} GitHub
+    \item \textbf{Report:} \LaTeX{} (XeLaTeX)
+\end{itemize}
+
+\section{Development Workflow}
+
+The work was done in the following stages:
+\begin{enumerate}
+    \item Set up the project layout, the main menu and the shared input functions.
+    \item Build the system monitor with CSV logging and alerts, and its tests.
+    \item Build FCFS and non-preemptive SJF with the Gantt chart and result table.
+    \item Build FIFO and LRU page replacement with the step table.
+    \item Add the Makefile, the integration tests and the single test runner.
+    \item Add SRTF, Priority, Round Robin and Optimal, after solving each test case
+          by hand.
+    \item Generate the sample outputs from the sample inputs.
+    \item Take the screenshots and write this report.
+\end{enumerate}
+
+% ============================================================
+\chapter{Performance Evaluation}
+% ============================================================
+
+\section{Evaluation Objectives}
+
+The evaluation checked that KernelX:
+\begin{enumerate}
+    \item gives the same Gantt charts and times as a hand calculation for all five
+          schedulers;
+    \item handles idle gaps, ties and preemption correctly;
+    \item gives the same frames, hits and faults as a hand calculation for all three
+          page replacement algorithms;
+    \item computes CPU and memory usage with the right formulas;
+    \item rejects every kind of wrong input and recovers;
+    \item finishes quickly even on the largest input allowed.
+\end{enumerate}
+
+\section{Evaluation Cases}
+
+\subsection{Case 1: Scheduling Worked Example}
+
+Input, given as (ID, arrival, burst, priority), with a quantum of 2 for Round Robin:
+
+\begin{plaincode}
+P1 0 7 3
+P2 2 4 1
+P3 4 1 4
+P4 5 4 2
+\end{plaincode}
+
+Figure~\ref{fig:gantt5} shows the Gantt charts drawn by hand and
+Table~\ref{tab:wt} the turnaround and waiting times. The program printed the same
+charts and the same numbers.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.72cm, y=0.55cm]
+\newcommand{\row}[3]{%
+  \node[anchor=east, font=\small] at (-0.3, #1+0.5) {#2};
+  \foreach \s/\e/\n in {#3} {
+    \draw[draw=diagBlue, fill=diagFill] (\s,#1) rectangle (\e,#1+1);
+    \node[font=\scriptsize] at ({(\s+\e)/2},#1+0.5) {\n};
+  }}
+\row{8}{FCFS}{0/7/P1, 7/11/P2, 11/12/P3, 12/16/P4}
+\row{6}{SJF}{0/7/P1, 7/8/P3, 8/12/P2, 12/16/P4}
+\row{4}{SRTF}{0/2/P1, 2/4/P2, 4/5/P3, 5/7/P2, 7/11/P4, 11/16/P1}
+\row{2}{Priority}{0/7/P1, 7/11/P2, 11/15/P4, 15/16/P3}
+\row{0}{RR, q=2}{0/2/P1, 2/4/P2, 4/6/P1, 6/7/P3, 7/9/P2, 9/11/P4, 11/13/P1, 13/15/P4, 15/16/P1}
+\foreach \t in {0,2,4,...,16} \node[below, font=\scriptsize] at (\t,0) {\t};
+\end{tikzpicture}
+\caption{Gantt Charts for the Worked Example}
+\label{fig:gantt5}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Turnaround and Waiting Time Worked by Hand}
+\label{tab:wt}
+\begin{tabular}{|l|cc|cc|cc|cc|cc|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{FCFS}} & \multicolumn{2}{c|}{\textbf{SJF}} & \multicolumn{2}{c|}{\textbf{SRTF}} & \multicolumn{2}{c|}{\textbf{Priority}} & \multicolumn{2}{c|}{\textbf{RR}} \\
+ & TAT & WT & TAT & WT & TAT & WT & TAT & WT & TAT & WT \\
+\hline
+P1 & 7 & 0 & 7 & 0 & 16 & 9 & 7 & 0 & 16 & 9 \\
+P2 & 9 & 5 & 10 & 6 & 5 & 1 & 9 & 5 & 7 & 3 \\
+P3 & 8 & 7 & 4 & 3 & 1 & 0 & 12 & 11 & 3 & 2 \\
+P4 & 11 & 7 & 11 & 7 & 6 & 2 & 10 & 6 & 10 & 6 \\
+\hline
+\textbf{Avg} & 8.75 & 4.75 & 8.00 & 4.00 & 7.00 & 3.00 & 9.50 & 5.50 & 9.00 & 5.00 \\
+\hline
+\end{tabular}
+\end{table}
+
+SRTF wins here because P3, a one-unit job, gets the CPU the moment it arrives at
+time 4. Priority does worst: P3 has the lowest priority (4) and waits 11 units even
+though it needs only one, which is starvation in a very small form.
+
+\subsection{Case 2: Scheduling Edge Cases}
+
+The other sample inputs cover the cases that are easy to get wrong:
+\begin{itemize}
+    \item all processes arriving at time 0 (the 24/3/3 example, where Round Robin
+          with $q=4$ gives an average waiting time of 5.67);
+    \item idle gaps at the start and in the middle of the schedule;
+    \item equal bursts typed out of arrival order;
+    \item a single process that arrives late;
+    \item a quantum larger than every burst, where Round Robin behaves like FCFS;
+    \item a quantum of 1 that produces more than ten Gantt blocks.
+\end{itemize}
+
+\subsection{Case 3: Page Replacement}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Page Faults Worked by Hand}
+\label{tab:faults}
+\begin{tabularx}{\textwidth}{|Y|c|c|c|c|}
+\hline
+\textbf{Reference string} & \textbf{Frames} & \textbf{FIFO} & \textbf{LRU} & \textbf{Optimal} \\
+\hline
+\texttt{7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1} & 3 & 15 & 12 & 9 \\
+\hline
+\texttt{1 2 3 4 1 2 5 1 2 3 4 5} & 3 & 9 & 10 & 7 \\
+\hline
+\texttt{1 2 3 4 1 2 5 1 2 3 4 5} & 4 & 10 & 8 & 6 \\
+\hline
+\texttt{1 1 2 2 1 3 1} & 2 & 4 & 3 & 3 \\
+\hline
+\end{tabularx}
+\end{table}
+
+Totals alone can hide a bug, because two wrong steps may cancel out, so the tests
+also check single steps. With \texttt{1 2 3 4 1 2} and 3 frames, page 4 forces a
+replacement: FIFO and LRU both remove page 1, but Optimal removes page 3 because 1
+and 2 are needed again soon and 3 never is. With \texttt{1 2 3 1 4}, FIFO removes 1
+while LRU removes 2, since 1 was used again at step 4. A program that mixed up the
+algorithms would fail at least one of these checks.
+
+\subsection{Case 4: System Monitor Formulas}
+
+Live readings change every second, so the monitor tests feed the functions fake
+\texttt{/proc} files with known numbers. For example, between the readings
+\texttt{cpu 100 0 100 800 \ldots} and \texttt{cpu 150 0 150 900 \ldots} the total
+grows by 200 and the idle time by 100, so the expected usage is exactly 50.0\%.
+Other cases check that \texttt{iowait} counts as idle, that guest columns are
+ignored, that identical readings give an error instead of a division by zero, and
+that the real \texttt{MemTotal} matches the total printed by \texttt{free -k}.
+
+\subsection{Case 5: Invalid Input}
+
+The input tests send letters, decimals, negative numbers, numbers that are too
+large, a 300-character line, duplicate process IDs, more than 50 pages and input
+that stops in the middle of a question. Every one is rejected with a message, and
+the program then accepts a correct value and finishes normally. One test writes
+\verb|$(touch hacked)| into the threshold file and checks that no file is created.
+
+\section{Automated Test Results}
+
+The full test suite was run with \texttt{make test}:
+
+\begin{center}
+\textbf{547 / 547 automated checks passed (run time: about 7 seconds)}
+\end{center}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Test Suites}
+\label{tab:suites}
+\begin{tabularx}{\textwidth}{|L{0.25\textwidth}|Y|c|}
+\hline
+\textbf{Suite} & \textbf{What it checks} & \textbf{Checks} \\
+\hline
+Algorithm unit tests & Gantt blocks, CT, TAT, WT and averages for all five schedulers on nine inputs; frames, hits, faults and replaced page for all three page algorithms; number parsing & 454 \\
+\hline
+Input tests & Sample files, bad menu choices, bad process lines, priorities, quanta, duplicate IDs, long lines, empty input & 42 \\
+\hline
+Monitor tests & CPU formula with fake \texttt{/proc} data, memory, missing files and commands, thresholds, CSV & 38 \\
+\hline
+Integration tests & Every module opens from the main menu and returns; missing script message & 13 \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{547} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Before the suites run, \texttt{bash -n} checks the syntax of every script.
+
+\section{Performance Characteristics}
+
+To see how the scripts behave at the limits, we timed them on the largest inputs the
+menus accept: 20 processes with bursts between 740 and 987 time units, and a
+reference string of 50 pages with 10 frames.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Measured Run Time on the Largest Accepted Input}
+\label{tab:timing}
+\begin{tabularx}{\textwidth}{|Y|L{0.33\textwidth}|c|}
+\hline
+\textbf{Run} & \textbf{Size of the result} & \textbf{Time} \\
+\hline
+FCFS, 20 processes & 20 Gantt blocks & 0.03 s \\
+\hline
+SRTF, 20 processes & event-based, a few dozen blocks & 0.04 s \\
+\hline
+Round Robin, 20 processes, $q = 1$ & about 17{,}000 Gantt blocks & 2.62 s \\
+\hline
+All five schedulers (option 6) & all of the above & 2.64 s \\
+\hline
+FIFO, LRU and Optimal, 50 pages, 10 frames & 3 step tables of 50 rows & 0.06 s \\
+\hline
+Full test suite (\texttt{make test}) & 547 checks & 7.19 s \\
+\hline
+\end{tabularx}
+\end{table}
+
+Round Robin with a quantum of 1 is the slowest case, because it needs one loop round
+per time unit and copies the queue array after every slice. Even then it finishes in
+under three seconds. The event-based SRTF needs only a few dozen rounds for the same
+input. The monitor's CPU reading always takes one second on purpose, because it waits
+between the two samples.
+
+\section{Reliability and Robustness}
+
+\begin{itemize}
+    \item Every number is checked with a regular expression and a range before use.
+    \item The end of input ends the current menu instead of repeating the question.
+    \item A missing \texttt{/proc} file or a missing \texttt{ps} or \texttt{df} command
+          gives a clear message instead of a crash.
+    \item The threshold file is read, never executed.
+    \item A log file that cannot be written gives an error message, and unreadable
+          values are logged as \texttt{NA}.
+    \item A missing module script is reported by the main menu, which keeps running.
+\end{itemize}
+
+% ============================================================
+\chapter{Results and Discussion}
+% ============================================================
+
+\section{Program Output}
+
+All screenshots below were taken in our own terminal while running the program.
+
+\subsection{Project Files and Tests}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{01_files.png}
+\caption{Bash Version and the Project Scripts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{03_test_summary.png}
+\caption{Summary of All Test Suites}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{02_make_test.png}
+\caption{End of the Full \texttt{make test} Output}
+\end{figure}
+
+\subsection{Main Menu and System Monitor}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{04_main_menu.png}
+\caption{Main Menu}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{05_cpu_memory.png}
+\caption{CPU and Memory Usage}
+\end{figure}
+
+The machine was mostly idle when this was taken, so CPU use was about 2\%. Out of
+15292 MiB of RAM, 4544 MiB was in use.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{06_disk.png}
+\caption{Disk Usage with Virtual File Systems Filtered Out}
+\end{figure}
+
+\IfFileExists{figures/07_processes.png}{%
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{07_processes.png}
+\caption{Running Processes Sorted by CPU Usage}
+\end{figure}}{}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{08_csv_log.png}
+\caption{Five Readings Saved to the CSV Log}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{09_alerts.png}
+\caption{Alerts after Lowering the Thresholds to 1\% CPU and 20\% Memory}
+\end{figure}
+
+To see the alerts without putting load on the machine, we set the limits very low.
+Every reading then crossed both, and the status column shows \texttt{CPU+MEM}.
+
+\subsection{CPU Scheduling}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{10_fcfs.png}
+\caption{FCFS on the Worked Example}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{11_sjf.png}
+\caption{SJF on the Same Input}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{12_srtf.png}
+\caption{SRTF: P1 Is Preempted at Time 2 and Finishes Last}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{13_priority.png}
+\caption{Priority Scheduling with the Extra Priority Column}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{14_rr.png}
+\caption{Round Robin with Quantum 2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{15_rr_idle.png}
+\caption{Round Robin on Input with Idle Gaps}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{16_sched_compare.png}
+\caption{Option 6: All Five Algorithms on the Same Input}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{17_sched_invalid.png}
+\caption{Wrong Input Is Rejected and Asked Again}
+\end{figure}
+
+\subsection{Page Replacement}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{18_fifo.png}
+\caption{FIFO, 3 Frames, Textbook Reference String}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{19_lru.png}
+\caption{LRU on the Same String}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{20_optimal.png}
+\caption{Optimal on the Same String}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{21_paging_compare.png}
+\caption{Option 4: FIFO, LRU and Optimal Compared}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{22_belady.png}
+\caption{Belady's Anomaly: FIFO Goes from 9 to 10 Faults When a Frame Is Added}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{23_paging_invalid.png}
+\caption{Wrong Reference Strings and Frame Counts Are Rejected}
+\end{figure}
+
+\section{Paper Exercise versus KernelX}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Working by Hand or with Standard Tools Compared with KernelX}
+\label{tab:comparison}
+\begin{tabularx}{\textwidth}{|L{0.23\textwidth}|L{0.30\textwidth}|Y|}
+    \hline
+    \textbf{Task} & \textbf{By hand or with standard tools} & \textbf{KernelX} \\
+    \hline
+    CPU usage &
+    \texttt{top} shows a number &
+    Shows the number and how it was measured (two readings, one second apart) \\
+    \hline
+    Memory usage &
+    \texttt{MemFree} looks like the answer &
+    Uses \texttt{MemAvailable}, the same rule as \texttt{free} \\
+    \hline
+    Gantt chart &
+    Drawn by hand for each algorithm &
+    Printed for any input, with idle gaps, merged blocks and wrapping \\
+    \hline
+    Comparing schedulers &
+    Solve the exercise five times &
+    Option 6 runs all five on one input and prints a table \\
+    \hline
+    Page replacement &
+    Frame table drawn by hand &
+    Step table with the replaced page, and option 4 to compare \\
+    \hline
+    Checking answers &
+    One worked example in the book &
+    547 automated checks against hand-solved cases \\
+    \hline
+\end{tabularx}
+\end{table}
+
+\section{Interpretation of Results}
+
+Every number the program printed matched the hand calculations. On the worked
+example SRTF gave the lowest average waiting time (3.00) and Priority the highest
+(5.50). Round Robin was not the best on average, but no process waited long for its
+first turn, which is why interactive systems use it. For page replacement, Optimal
+was always lowest, LRU usually came second, and FIFO was worst on the textbook string
+with 15 faults out of 20 references. FIFO was also the only algorithm that got worse
+when a fourth frame was added.
+
+The monitor figures agreed with the standard tools: the memory total matched
+\texttt{free -k} exactly, and the CPU formula gave the expected value on every set of
+fake readings.
+
+\section{Limitations}
+
+\begin{itemize}
+    \item Context switches cost nothing in the simulator, which flatters Round Robin
+          with a small quantum.
+    \item Priority scheduling is non-preemptive only and has no aging, so the
+          starvation seen above is never corrected.
+    \item The paging simulator stops at 50 references and 10 frames, mostly so that
+          the table fits on the screen.
+    \item The monitor depends on \texttt{/proc}, so it runs on Linux only.
+\end{itemize}
+
+% ============================================================
+\chapter{Project Significance}
+% ============================================================
+
+\section{Academic Significance}
+
+The project puts most of the course's process and memory topics into working code:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mapping of OS Concepts to Delivered Features}
+\label{tab:theory_mapping}
+\begin{tabularx}{\textwidth}{|L{0.38\textwidth}|Y|}
+\hline
+\textbf{Operating System Concept} & \textbf{Feature in KernelX} \\
+\hline
+CPU time accounting & CPU usage from \texttt{/proc/stat} \\
+\hline
+Memory management in Linux & Used memory from \texttt{MemAvailable} \\
+\hline
+Process states and the process table & Process list from \texttt{ps} \\
+\hline
+Non-preemptive scheduling & FCFS, SJF and Priority \\
+\hline
+Preemptive scheduling & SRTF and Round Robin \\
+\hline
+Starvation & Priority result on the worked example \\
+\hline
+Virtual memory and page faults & FIFO, LRU and Optimal step tables \\
+\hline
+Belady's anomaly & FIFO with 3 and 4 frames \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Software Engineering Significance}
+
+The project also follows practices that matter outside the lab:
+\begin{itemize}
+    \item separation of input handling, algorithms and output;
+    \item fixed tie rules so that results are repeatable;
+    \item expected results worked out before the tests were run;
+    \item one command (\texttt{make test}) to check the whole project;
+    \item configuration that is read as data and never executed;
+    \item version control with one commit per stage.
+\end{itemize}
+
+\section{Future Extensions}
+
+The structure leaves room for:
+\begin{itemize}
+    \item preemptive priority scheduling with aging;
+    \item an optional context switch cost in the scheduler;
+    \item per-core CPU usage and network traffic in the monitor;
+    \item a graph of the CSV log, for example with \texttt{gnuplot};
+    \item more page replacement algorithms, such as Second Chance (Clock).
+\end{itemize}
+
+% ============================================================
+\chapter{Conclusion}
+% ============================================================
+
+\section{Discussion}
+
+KernelX does what it set out to do. The monitor shows the same figures as
+\texttt{top} and \texttt{free} and explains where they come from. The two simulators
+reproduce the textbook examples exactly and make it easy to try a new input and see
+how each algorithm reacts. Writing the code taught us more than the paper exercises
+did, because every rule had to be exact: what happens on a tie, what ``now'' means
+for CPU usage, and why FIFO and LRU are nearly the same algorithm. Doing it in Bash
+added its own lessons about octal numbers, locales and quoting.
+
+\section{Summary of Findings}
+
+\begin{enumerate}
+    \item \textbf{Correctness:} all five schedulers and all three page replacement
+          algorithms match the hand-solved cases, checked by 454 unit tests.
+    \item \textbf{Speed:} the slowest case allowed by the menus (Round Robin with
+          quantum 1 and about 17{,}000 slices) finishes in 2.6 seconds; every other
+          run takes well under a second.
+    \item \textbf{Robustness:} wrong input, early end of input, missing files and
+          missing commands are all handled without a crash.
+    \item \textbf{Real data:} the monitor uses the kernel's own counters, and its
+          memory total matches \texttt{free -k} exactly.
+\end{enumerate}
+
+\section{Future Direction}
+
+The next step would be to add aging to Priority scheduling and a context switch cost
+to all preemptive algorithms, so the simulator can show the trade-off between a small
+quantum and the time lost to switching, which the current version leaves out.
+
+% ============================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+% ============================================================
+
+\begin{enumerate}[leftmargin=2.2em,label={[\arabic*]}]
+    \item A.~Silberschatz, P.~B. Galvin, and G.~Gagne, \textit{Operating System
+          Concepts}, 10th ed. Hoboken, NJ: Wiley, 2018.
+    \item A.~S. Tanenbaum and H.~Bos, \textit{Modern Operating Systems}, 4th ed.
+          Boston, MA: Pearson, 2015.
+    \item The Linux man-pages project, ``proc(5), proc\_stat(5), proc\_meminfo(5).''
+          [Online]. Available: \url{https://man7.org/linux/man-pages/man5/proc.5.html}
+    \item Free Software Foundation, ``GNU Bash Reference Manual.'' [Online].
+          Available: \url{https://www.gnu.org/software/bash/manual/}
+    \item L.~A. Belady, ``A study of replacement algorithms for a virtual-storage
+          computer,'' \textit{IBM Systems Journal}, vol.~5, no.~2, pp.~78--101, 1966.
+    \item L.~A. Belady, R.~A. Nelson, and G.~S. Shedler, ``An anomaly in space-time
+          characteristics of certain programs running in a paging machine,''
+          \textit{Communications of the ACM}, vol.~12, no.~6, pp.~349--353, 1969.
+\end{enumerate}
+
+\end{document}

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# OSLab Toolkit - main menu.
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$PROJECT_DIR/scripts/common.sh"
@@ -15,13 +14,13 @@ show_main_menu() {
     echo "0. Exit"
 }
 
-run_program() {
-    local program="$PROJECT_DIR/bin/$1"
+run_module() {
+    local script="$PROJECT_DIR/scripts/$1.sh"
 
-    if [ -x "$program" ]; then
-        "$program"
+    if [ -r "$script" ]; then
+        bash "$script"
     else
-        echo "'$1' is not built yet. Run 'make' in $PROJECT_DIR first."
+        echo "scripts/$1.sh is missing."
     fi
 }
 
@@ -30,9 +29,9 @@ main() {
         show_main_menu
         read_number "Choose an option: " 0 3 || break
         case "$NUMBER" in
-            1) bash "$PROJECT_DIR/scripts/monitor.sh" ;;
-            2) run_program scheduler ;;
-            3) run_program paging ;;
+            1) run_module monitor ;;
+            2) run_module scheduler ;;
+            3) run_module paging ;;
             0) break ;;
         esac
     done
